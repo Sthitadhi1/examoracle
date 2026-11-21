@@ -6,6 +6,8 @@ Then open the link it prints (usually http://localhost:8501).
 """
 
 import os
+import runpy
+from pathlib import Path
 
 import anthropic
 import chromadb
@@ -41,7 +43,22 @@ def question_index(embedder):
     return st.session_state.qindex
 
 
+@st.cache_resource(show_spinner="First launch: creating sample notes and papers...")
+def ensure_sample_data():
+    """On a fresh install (e.g. the deployed demo) there are no PDFs yet,
+    so create the sample DBMS notes and papers and index them."""
+    here = Path(__file__).parent
+    if not any(DOCS_DIR.glob("*.pdf")):
+        runpy.run_path(str(here / "make_sample_pdf.py"))
+    if not any(PAPERS_DIR.glob("*.pdf")):
+        runpy.run_path(str(here / "make_sample_papers.py"))
+    if notes_collection() is None:
+        build_index(load_embedder())
+    return True
+
+
 embedder = load_embedder()
+ensure_sample_data()
 
 
 # ---------- sidebar: files + settings ----------
