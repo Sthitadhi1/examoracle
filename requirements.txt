@@ -1,0 +1,8 @@
+pypdf
+sentence-transformers
+chromadb
+anthropic
+streamlit
+pandas
+numpy
+fpdf2

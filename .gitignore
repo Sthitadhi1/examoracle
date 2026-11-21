@@ -1,0 +1,18 @@
+# Search index - rebuilt from the PDFs
+vectordb/
+
+# Your notes and question papers stay on your computer
+# (textbooks and notes are often copyrighted). Recreate the samples with:
+#   python make_sample_pdf.py  and  python make_sample_papers.py
+docs/
+papers/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets
+.env
+.streamlit/secrets.toml
