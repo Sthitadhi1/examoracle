@@ -1,5 +1,7 @@
 # 📚 ExamOracle
 
+**🚀 Live demo: [examoracle-ai.streamlit.app](https://examoracle-ai.streamlit.app)** (the first load can take about a minute while the app wakes up)
+
 **A RAG-based exam assistant that answers questions from *your own* notes, cites the page it used, and tells you how often each topic appeared in past university papers.**
 
 Students study from scattered notes and guess which topics matter. ExamOracle reads your notes and your university's previous question papers, then:
