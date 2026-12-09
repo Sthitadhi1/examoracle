@@ -60,6 +60,21 @@ def ensure_sample_data():
     return True
 
 
+def clear_uploads(embedder):
+    """Go back to the sample data. Files are moved to a _cleared folder, not deleted,
+    so nothing is lost when this runs on your own computer."""
+    here = Path(__file__).parent
+    for folder in (DOCS_DIR, PAPERS_DIR):
+        cleared = folder / "_cleared"
+        cleared.mkdir(parents=True, exist_ok=True)
+        for f in list_files(folder):
+            f.replace(cleared / f.name)
+    runpy.run_path(str(here / "make_sample_pdf.py"))
+    runpy.run_path(str(here / "make_sample_papers.py"))
+    build_index(embedder)
+    st.session_state.qindex = build_question_index(embedder)
+
+
 embedder = load_embedder()
 ensure_sample_data()
 
@@ -88,6 +103,14 @@ with st.sidebar:
 
     st.caption("**Notes:** " + (", ".join(p.name for p in list_files(DOCS_DIR)) or "none"))
     st.caption("**Papers:** " + (", ".join(p.name for p in list_files(PAPERS_DIR)) or "none"))
+
+    with st.popover("🗑️ Clear uploaded files"):
+        st.write("Removes every uploaded note and paper and goes back to the sample DBMS data. "
+                 "On the live app this affects everyone using it.")
+        if st.button("Yes, clear everything", type="primary"):
+            with st.spinner("Clearing and rebuilding with the sample data..."):
+                clear_uploads(embedder)
+            st.rerun()
 
     st.divider()
     st.header("🔑 AI answers")
