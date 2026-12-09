@@ -180,7 +180,7 @@ with topics_tab:
             table.append(row)
         df = pd.DataFrame(table).sort_values("Years asked", ascending=False, kind="stable")
 
-        st.caption(f"{len(rows)} questions from {len(years)} papers ({years[0]}–{years[-1]}). "
+        st.caption(f"{len(rows)} questions from {len(years)} exam years ({years[0]}–{years[-1]}). "
                    "Similar questions are grouped into one topic.")
         st.dataframe(
             df, hide_index=True, use_container_width=True,
