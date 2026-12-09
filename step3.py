@@ -9,6 +9,7 @@ What this script does:
   4. RANK     topics by how many years they appeared in -> exam priority
 
 Name paper files with the year in them, e.g. dbms_2021.pdf.
+Scanned PDFs and photos (dbms_2021.jpg) are read with OCR.
 
 Run:
   python step3.py                              -> topic report: most-asked topics first
@@ -21,9 +22,9 @@ from pathlib import Path
 
 import chromadb
 import numpy as np
-from pypdf import PdfReader
 from sentence_transformers import SentenceTransformer
 
+from pdf_text import list_files, page_texts
 from step1 import DB_DIR
 
 PAPERS_DIR = Path(__file__).parent / "papers"
@@ -49,12 +50,12 @@ def extract_questions(text: str):
 
 def load_papers():
     rows = []
-    for pdf in sorted(PAPERS_DIR.glob("*.pdf")):
+    for pdf in list_files(PAPERS_DIR):
         year = re.search(r"(19|20)\d{2}", pdf.stem)
         if not year:
             print(f"Skipping {pdf.name}: put the year in the file name, e.g. dbms_2021.pdf")
             continue
-        text = " ".join(page.extract_text() or "" for page in PdfReader(pdf).pages)
+        text = " ".join(page_texts(pdf))
         for q in extract_questions(text):
             rows.append({"question": q, "year": int(year.group()), "file": pdf.name})
     return rows

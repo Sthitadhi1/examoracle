@@ -23,6 +23,7 @@ import anthropic
 import chromadb
 from sentence_transformers import SentenceTransformer
 
+from pdf_text import list_files
 from step1 import DB_DIR, build_index
 from step3 import PAPERS_DIR, get_question_index, past_frequency
 
@@ -147,7 +148,7 @@ def main():
     print("Loading embedding model...")
     embedder = SentenceTransformer("all-MiniLM-L6-v2")
     col = get_collection(embedder)
-    qindex = get_question_index(embedder) if any(PAPERS_DIR.glob("*.pdf")) else None
+    qindex = get_question_index(embedder) if list_files(PAPERS_DIR) else None
 
     if args:
         answer(" ".join(args), col, embedder, client, dry_run, qindex)

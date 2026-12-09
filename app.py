@@ -15,11 +15,14 @@ import pandas as pd
 import streamlit as st
 from sentence_transformers import SentenceTransformer
 
+from pdf_text import SUPPORTED_TYPES, list_files
 from step1 import DB_DIR, DOCS_DIR, build_index
 from step2 import (MAX_DISTANCE, build_prompt, clean_question, detect_marks, generate,
                    retrieve)
 from step3 import (PAPERS_DIR, build_question_index, get_question_index,
                    group_topics, past_frequency)
+
+FILE_TYPES = [t.lstrip(".") for t in SUPPORTED_TYPES]  # pdf, png, jpg, jpeg
 
 st.set_page_config(page_title="ExamOracle", page_icon="📚", layout="wide")
 
@@ -39,7 +42,7 @@ def notes_collection():
 def question_index(embedder):
     if "qindex" not in st.session_state:
         st.session_state.qindex = (get_question_index(embedder)
-                                   if any(PAPERS_DIR.glob("*.pdf")) else None)
+                                   if list_files(PAPERS_DIR) else None)
     return st.session_state.qindex
 
 
@@ -48,9 +51,9 @@ def ensure_sample_data():
     """On a fresh install (e.g. the deployed demo) there are no PDFs yet,
     so create the sample DBMS notes and papers and index them."""
     here = Path(__file__).parent
-    if not any(DOCS_DIR.glob("*.pdf")):
+    if not list_files(DOCS_DIR):
         runpy.run_path(str(here / "make_sample_pdf.py"))
-    if not any(PAPERS_DIR.glob("*.pdf")):
+    if not list_files(PAPERS_DIR):
         runpy.run_path(str(here / "make_sample_papers.py"))
     if notes_collection() is None:
         build_index(load_embedder())
@@ -65,24 +68,26 @@ ensure_sample_data()
 with st.sidebar:
     st.header("📂 Your material")
 
-    notes = st.file_uploader("Notes / textbook PDFs", type="pdf", accept_multiple_files=True)
+    notes = st.file_uploader("Notes / textbook (PDF, scans or photos)", type=FILE_TYPES,
+                             accept_multiple_files=True)
     papers = st.file_uploader("Past question papers (year in the file name, e.g. dbms_2021.pdf)",
-                              type="pdf", accept_multiple_files=True)
+                              type=FILE_TYPES, accept_multiple_files=True)
+    st.caption("Scanned pages and photos are read with OCR, which takes a few seconds per page.")
 
     if st.button("Save & rebuild index", type="primary", use_container_width=True):
         for files, folder in ((notes, DOCS_DIR), (papers, PAPERS_DIR)):
             folder.mkdir(exist_ok=True)
             for f in files or []:
                 (folder / os.path.basename(f.name)).write_bytes(f.getbuffer())
-        with st.spinner("Reading, chunking and embedding..."):
-            if any(DOCS_DIR.glob("*.pdf")):
+        with st.spinner("Reading (OCR for scanned pages), chunking and embedding..."):
+            if list_files(DOCS_DIR):
                 build_index(embedder)
-            if any(PAPERS_DIR.glob("*.pdf")):
+            if list_files(PAPERS_DIR):
                 st.session_state.qindex = build_question_index(embedder)
         st.success("Index rebuilt")
 
-    st.caption("**Notes:** " + (", ".join(p.name for p in sorted(DOCS_DIR.glob("*.pdf"))) or "none"))
-    st.caption("**Papers:** " + (", ".join(p.name for p in sorted(PAPERS_DIR.glob("*.pdf"))) or "none"))
+    st.caption("**Notes:** " + (", ".join(p.name for p in list_files(DOCS_DIR)) or "none"))
+    st.caption("**Papers:** " + (", ".join(p.name for p in list_files(PAPERS_DIR)) or "none"))
 
     st.divider()
     st.header("🔑 AI answers")

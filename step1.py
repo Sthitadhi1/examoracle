@@ -17,8 +17,9 @@ import sys
 from pathlib import Path
 
 import chromadb
-from pypdf import PdfReader
 from sentence_transformers import SentenceTransformer
+
+from pdf_text import list_files, page_texts
 
 DOCS_DIR = Path(__file__).parent / "docs"
 DB_DIR = Path(__file__).parent / "vectordb"
@@ -29,12 +30,12 @@ TOP_K = 3           # how many chunks to retrieve per question
 
 
 def load_and_chunk(docs_dir: Path):
-    """Read every PDF page and split it into overlapping word chunks."""
+    """Read every page (OCR for scanned ones) and split it into overlapping word chunks."""
     chunks, metas = [], []
     step = CHUNK_WORDS - OVERLAP_WORDS
-    for pdf in sorted(docs_dir.glob("*.pdf")):
-        for page_no, page in enumerate(PdfReader(pdf).pages, start=1):
-            words = (page.extract_text() or "").split()
+    for pdf in list_files(docs_dir):
+        for page_no, text in enumerate(page_texts(pdf), start=1):
+            words = text.split()
             for i in range(0, len(words), step):
                 piece = " ".join(words[i:i + CHUNK_WORDS])
                 if len(piece) > 50:  # skip tiny fragments (page numbers, headers)
