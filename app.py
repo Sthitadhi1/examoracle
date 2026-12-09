@@ -93,8 +93,8 @@ with st.sidebar:
     st.header("🔑 AI answers")
     key = st.text_input("Anthropic API key", type="password",
                         value=os.environ.get("ANTHROPIC_API_KEY", ""),
-                        help="Used only in this session on your computer. Without a key you still "
-                             "get sources and past-paper priority.")
+                        help="Kept only in this browser session, never saved. Without a key you "
+                             "still get sources and past-paper priority.").strip()
 
 
 # ---------- main ----------
@@ -151,7 +151,9 @@ with ask_tab:
                                     build_prompt(question, hits, marks))
                     st.markdown(text)
                 except anthropic.AuthenticationError:
-                    st.error("That API key is invalid.")
+                    st.error("Anthropic rejected this API key. Check that it starts with `sk-ant-`, "
+                             "was copied completely, and is still active on the API Keys page "
+                             "at console.anthropic.com.")
                 except anthropic.APIConnectionError:
                     st.error("Network error - check your internet connection.")
                 except anthropic.APIStatusError as e:
